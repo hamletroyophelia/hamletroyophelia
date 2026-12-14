@@ -142,8 +142,8 @@
     }
   ],
   "public_activity": {
-    "window_start": "2026-11-14",
-    "window_end": "2026-12-13",
+    "window_start": "2026-11-15",
+    "window_end": "2026-12-14",
     "window_days": 30,
     "followers": 0,
     "following": 1,
@@ -152,13 +152,13 @@
     "created_issues": 0,
     "sources": {
       "followers": "https://api.github.com/users/hamletroyophelia",
-      "authored_commits": "https://api.github.com/search/commits?q=author%3Ahamletroyophelia%20is%3Apublic%20author-date%3A2026-11-14..2026-12-13%20-repo%3Ahamletroyophelia%2Fhamletroyophelia&per_page=1",
-      "created_prs": "https://api.github.com/search/issues?q=author%3Ahamletroyophelia%20is%3Apr%20is%3Apublic%20created%3A2026-11-14..2026-12-13%20-repo%3Ahamletroyophelia%2Fhamletroyophelia&per_page=1",
-      "created_issues": "https://api.github.com/search/issues?q=author%3Ahamletroyophelia%20is%3Aissue%20is%3Apublic%20created%3A2026-11-14..2026-12-13%20-repo%3Ahamletroyophelia%2Fhamletroyophelia&per_page=1"
+      "authored_commits": "https://api.github.com/search/commits?q=author%3Ahamletroyophelia%20is%3Apublic%20author-date%3A2026-11-15..2026-12-14%20-repo%3Ahamletroyophelia%2Fhamletroyophelia&per_page=1",
+      "created_prs": "https://api.github.com/search/issues?q=author%3Ahamletroyophelia%20is%3Apr%20is%3Apublic%20created%3A2026-11-15..2026-12-14%20-repo%3Ahamletroyophelia%2Fhamletroyophelia&per_page=1",
+      "created_issues": "https://api.github.com/search/issues?q=author%3Ahamletroyophelia%20is%3Aissue%20is%3Apublic%20created%3A2026-11-15..2026-12-14%20-repo%3Ahamletroyophelia%2Fhamletroyophelia&per_page=1"
     },
     "unavailable": {}
   },
-  "observed_at": "2026-12-13T14:29:32Z",
-  "data_sha256": "b78da58a2566526aca85caa16dabb2d5c21c6b7d64d4c4aa77561b5893885026",
+  "observed_at": "2026-12-14T15:44:29Z",
+  "data_sha256": "c52e54c047c98c0df312de19eba4c2fdf696073b0032449de30adf5b98778bc9",
   "source_url": "https://api.github.com/users/hamletroyophelia/repos"
 }
