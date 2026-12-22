@@ -19,7 +19,7 @@ No private repositories, email addresses, server details, private chats or unpub
 
 The workflow has top-level `permissions: {}`, with `contents: write` only for its guarded job in `hamletroyophelia/hamletroyophelia` on the default branch. It uses the built-in short-lived token and no PAT, account settings or other repository permissions. Checkout is pinned to commit `11d5960a326750d5838078e36cf38b85af677262`. It runs 33 boundary/regression tests, reads public data, then commits changed generated files. No force push. Unchanged data within a day produces no timestamp-only commit; the daily 30-date activity window advances honestly.
 
-Only `README.md`, the three files under `data/`, and `assets/generated/` are staged by automation. The three `PROFILE-SYNC` regions are replaced; manual biography, music equipment and artwork remain intact. Generated-file deletion is restricted to the prior validated allowlist.
+Only `README.md`, the three files under `data/`, and `assets/generated/` are staged by automation. The two `PROFILE-SYNC` regions are replaced; manual biography, music equipment and artwork remain intact. Generated-file deletion is restricted to the prior validated allowlist.
 
 ## Original pixel artwork
 
@@ -37,3 +37,7 @@ Four built-in image-generation calls produced the moonlit studio concept, empty 
 - [PR and Issue search](https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests)
 - [Built-in token](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token)
 - [Scheduled workflow behavior](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+
+## Minimal profile revision
+
+Only techstack and projects remain as README sync regions. The sync still maintains achievement evidence offline. During live sync, scripts/starry.py reads the public GitHub contributions page and generates assets/generated/studio.svg. The job stages this SVG alongside the snapshot. The local compositor draws the Roy wordmark without an external title font.

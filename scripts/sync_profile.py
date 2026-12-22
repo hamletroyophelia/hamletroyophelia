@@ -18,7 +18,7 @@ from urllib.parse import quote
 
 COLORS = {'mint': '#a3ebcb', 'rose': '#edb6ce', 'gold': '#f4d58d', 'purple': '#c6b7ed'}
 METRICS = {'project_count', 'total_stars', 'language_count'}
-MARKERS = ('projects', 'techstack', 'achievements')
+MARKERS = ('projects', 'techstack')
 GENERATED_FILES = ('README.md', 'data/public-snapshot.json', 'data/achievement-evidence.json', 'data/generated-files.json')
 
 def plain(value, limit=300):
@@ -214,50 +214,10 @@ def activity_svg(stats, activity):
         body += f'<text x="82" y="{y}" font-size="18" fill="#a7b8c8">{label}</text><text x="394" y="{y}" text-anchor="end" font-size="24" fill="#f4d58d">{value if value is not None else "—"}</text>'
     return card(body, '近30天公开提交、PR、Issue与项目更新活动')
 
-def projects_section(config, repos, stats, activity):
-    out = ['<p>', f'  <img src="assets/generated/status.svg" alt="公开原创项目 {stats["project_count"]} 个，累计星标 {stats["total_stars"]} 个" width="400">', '  <img src="assets/generated/languages.svg" alt="仓库主要语言分布，按项目个数" width="400">', '</p>', '', f'**公开原创项目 {stats["project_count"]} 个** · **累计星标 {stats["total_stars"]}** · **仓库主要语言 {stats["language_count"]} 种**', '', '### Recent quests · 最近更新', '']
-    out[6:6] = ['', f'公开仓库共 **{stats["public_owned_count"]}** 个（含 fork、归档，排除主页）；本范围项目累计 Fork **{stats["total_forks"]}**。关注者 **{stats["followers"] if stats["followers"] is not None else "未知"}**，关注中 **{stats["following"] if stats["following"] is not None else "未知"}**。', '', '<p><img src="assets/generated/activity.svg" alt="近30天公开活动；未知值以破折号表示" width="400"></p>', '', f'统计窗口：**{activity["window_start"]} 至 {activity["window_end"]}（30 个 UTC 日期）**。提交数取本人署名、公开仓库默认分支的 GitHub 搜索索引；PR/Issue 是本人在公开仓库新建的数量。排除主页仓库，含其他公开仓库中的贡献，不含私有活动或未索引提交。', '', '<details>', '<summary><b>Stats journal · 覆盖范围与来源</b></summary>', '', f'- 更新的原创项目：{stats["updated_projects_30d"]}；依据纳入范围项目的最近 push 时间。']
-    at = out.index('### Recent quests · 最近更新')
-    for key, label in [('authored_commits','公开署名提交'),('created_prs','新建 PR'),('created_issues','新建 Issue')]:
-        value = activity[key]
-        url = activity['sources'].get(key)
-        line = f'- {label}：'+(str(value) if value is not None else '未知（本轮 API 无完整结果）')
-        if url: line += f'；[公开查询]({url})。'
-        out.insert(at, line);at+=1
-    out[at:at] = ['', '搜索索引可能滞后；不将其视为完整的 GitHub 贡献图统计。未知不等于 0。', '', '</details>', '']
-    recent = sorted(repos, key=lambda r: (max(r['pushed_at'] or '', r['created_at'] or ''), r['name']), reverse=True)[:config['recent_limit']]
-    for repo in recent:
-        when = max(repo['pushed_at'] or '', repo['created_at'] or '')[:10] or '暂无日期'
-        desc = md(repo['description']) or '公开项目；介绍待补充。'
-        out.extend([f'**[{md(repo["name"])}]({repo["url"]})** · {md(repo["language"] or "未标注语言")} · ★ {repo["stars"]} · {when}', f'{desc}', ''])
-    if not repos: out.extend(['目前没有符合公开范围的项目。', ''])
-    by_id = {r['id']: r for r in repos}
-    featured = [f for f in config['featured'] if f['repository_id'] in by_id]
-    if featured: out.extend(['<details>', '<summary><b>Main quest stories · 作品介绍</b></summary>', ''])
-    for item in featured:
-        repo = by_id[item['repository_id']]
-        out.extend([f'### {md(item["title"])}', '', f'**[{md(item["label"])}]({repo["url"]})** — {md(item["summary"])}', '', ' · '.join('`'+plain(t).replace('`', '')+'`' for t in item['tags']), ''])
-    if featured: out.extend(['</details>', ''])
-    return '\n'.join(out).rstrip()
-
-def achievements_section(config, evidence, stats):
-    out = ['由本次公开项目快照和明确规则计算；点击作品成就进入仓库。', '', '<p>']
-    for a, proof in zip(config['achievements'], evidence):
-        if not proof['unlocked']: continue
-        src = f'assets/generated/achievement-{a["id"]}.svg'
-        img = f'<img src="{src}" alt="{html.escape(a["title"]+"："+a["description"], quote=True)}" width="400">'
-        url = proof['evidence'].get('public_repository')
-        out.append('  '+(f'<a href="{url}">{img}</a>' if url else img))
-    out.extend(['</p>', '', '<details>', '<summary><b>Achievement journal · 规则与解锁记录</b></summary>', ''])
-    for a, proof in zip(config['achievements'], evidence):
-        if proof['rule']['kind'] == 'repository_public':
-            url = proof['evidence'].get('public_repository')
-            detail = f'本次公开数据中存在[对应原创仓库]({url})。' if url else '当前公开范围内未发现对应仓库。'
-        else:
-            detail = f'{md(a["description"])}；当前值 {proof["evidence"]["observed"]}，门槛 {proof["evidence"]["threshold"]}。'
-        out.append(f'- **{md(a["title"])}** · {"已解锁" if proof["unlocked"] else "待解锁"} — {detail}')
-    out.extend(['', '</details>', '', '成就是自定义作品里程碑；项目存在、星标和语言规则可自动核验，不代表 GitHub 官方成就或项目质量评定。'])
-    return '\n'.join(out)
+def projects_section(repos):
+    ordered = sorted(repos, key=lambda r: r['pushed_at'] or '', reverse=True)
+    links = [f'<a href="{r["url"]}">{r["name"]}</a>' for r in ordered]
+    return '<p align="center">' + ' · '.join(links) + '</p>'
 
 # Known public dependency names only; no code execution and no arbitrary URLs.
 DEPENDENCIES = {
@@ -358,13 +318,10 @@ def technology_svg(label, dependency=False, icon='terminal'):
 def techstack_section(stats, manifests):
     languages = list(stats['primary_languages'])
     frameworks = sorted({name for item in manifests for name in item['technologies']})
-    out = ['### Code equipment · 代码装备', '', '<p>']
+    out = ['<p align="center">']
     for label in languages+frameworks:
         out.append(f'  <img src="assets/generated/tech-{technology_slug(label)}.svg" alt="项目使用：{html.escape(label, quote=True)}" height="28">')
-    out.extend(['</p>', '', '**主要语言** — '+(' · '.join(f'{md(k)}（{v} 个仓库）' for k, v in stats['primary_languages'].items()) or '暂无数据'), '', '**公开依赖** — '+(' · '.join(md(x) for x in frameworks) or '当前检查的根目录清单未匹配到已收录技术。'), '', '<details>', '<summary><b>Equipment notes · 数据来源</b></summary>', '', '语言取 GitHub 公开仓库的主要语言字段；依赖取最近更新与精选项目的根目录清单（最多 8 个仓库）。不表示熟练度，也不穷尽项目全部技术。', ''])
-    for item in manifests:
-        out.append(f'- [{md(item["url"].split("/blob/")[0].split("/")[-1])} / {md(item["path"])}]({item["url"]}) — '+ ' · '.join(md(x) for x in item['technologies']))
-    out.extend(['', '</details>'])
+    out.append('</p>')
     return '\n'.join(out)
 
 def replace_region(text, name, content):
@@ -375,7 +332,7 @@ def replace_region(text, name, content):
     if stop < start: raise ValueError('Markers are reversed')
     return text[:start+len(begin)]+'\n'+content+'\n'+text[stop:]
 
-def run(root, raw=None, now=None, opener=urlopen, manifest_evidence=None, extra_public=None):
+def run(root, raw=None, now=None, opener=urlopen, manifest_evidence=None, extra_public=None, calendar_renderer=None):
     root = Path(root).resolve()
     config = load_config(root/'config/profile.json')
     readme = (root/'README.md').read_text()
@@ -400,11 +357,12 @@ def run(root, raw=None, now=None, opener=urlopen, manifest_evidence=None, extra_
     stamp = old.get('observed_at') if old.get('data_sha256') == digest else None
     stamp = stamp or now or datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')
     content.update({'observed_at': stamp, 'data_sha256': digest, 'source_url': f'https://api.github.com/users/{config["owner"]}/repos'})
-    new_readme = replace_region(readme, 'projects', projects_section(config, repos, stats, activity))
-    new_readme = replace_region(new_readme, 'achievements', achievements_section(config, evidence, stats))
+    new_readme = replace_region(readme, 'projects', projects_section(repos))
     new_readme = replace_region(new_readme, 'techstack', techstack_section(stats, manifests))
     encode = lambda value: json.dumps(value, ensure_ascii=False, indent=2)+'\n'
     files = {'README.md': new_readme, 'data/public-snapshot.json': encode(content), 'data/achievement-evidence.json': encode({'schema_version': 1, 'snapshot_sha256': digest, 'achievements': evidence}), 'assets/generated/status.svg': status_svg(stats, unlocked), 'assets/generated/languages.svg': languages_svg(stats), 'assets/generated/activity.svg': activity_svg(stats, activity)}
+    if calendar_renderer is not None:
+        files['assets/generated/studio.svg'] = calendar_renderer(content)
     frameworks = {name for item in manifests for name in item['technologies']}
     for label in [*stats['primary_languages'], *sorted(frameworks)]:
         files[f'assets/generated/tech-{technology_slug(label)}.svg'] = technology_svg(label, dependency=label in frameworks)
@@ -413,7 +371,7 @@ def run(root, raw=None, now=None, opener=urlopen, manifest_evidence=None, extra_
     old_manifest_path = root/'data/generated-files.json'
     old_paths = json.loads(old_manifest_path.read_text()).get('files', []) if old_manifest_path.exists() else []
     for relative in old_paths:
-        if relative not in GENERATED_FILES and not re.fullmatch(r'assets/generated/(?:status|languages|activity|tech-[a-f0-9]{12}|achievement-[a-z0-9-]+)\.svg', relative): raise ValueError('Unsafe generated-file manifest path')
+        if relative not in GENERATED_FILES and not re.fullmatch(r'assets/generated/(?:studio|status|languages|activity|tech-[a-f0-9]{12}|achievement-[a-z0-9-]+)\.svg', relative): raise ValueError('Unsafe generated-file manifest path')
     files['data/generated-files.json'] = encode({'schema_version': 1, 'files': sorted([*files, 'data/generated-files.json'])})
     # Everything is fetched/validated/rendered before changing local files.
     changed = []
@@ -438,7 +396,8 @@ def main():
     args = parser.parse_args()
     try:
         raw = json.loads(args.fixture.read_text()) if args.fixture else None
-        print(json.dumps(run(args.root, raw=raw, manifest_evidence=[] if args.fixture else None), ensure_ascii=False))
+        from starry import render
+        print(json.dumps(run(args.root, calendar_renderer=None if args.fixture else render, raw=raw, manifest_evidence=[] if args.fixture else None), ensure_ascii=False))
     except Exception as error:
         print('Profile sync failed: '+type(error).__name__+': '+str(error), file=sys.stderr)
         return 1

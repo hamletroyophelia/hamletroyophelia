@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "snapshot_sha256": "a9ac91c84944917026f3f14d07d2b0d6cc80c5061cbb33c059d6295876cae306",
+  "snapshot_sha256": "ee5c6aa964d929abdf79dd1ef12cf4b49fdcfee2c01b30c53972e111a4f9fea2",
   "achievements": [
     {
       "id": "first-flight",
@@ -78,7 +78,7 @@
       },
       "evidence": {
         "metric": "project_count",
-        "observed": 8,
+        "observed": 9,
         "threshold": 5
       }
     },
@@ -123,7 +123,7 @@
       },
       "evidence": {
         "metric": "project_count",
-        "observed": 8,
+        "observed": 9,
         "threshold": 10
       }
     },

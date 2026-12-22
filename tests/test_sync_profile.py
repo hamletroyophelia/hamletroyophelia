@@ -119,7 +119,7 @@ class SyncTests(unittest.TestCase):
         self.assertFalse((self.root/'assets/generated/achievement-first-echo.svg').exists())
         self.run_sync([repository(stargazers_count=10)])
         self.assertTrue((self.root/'assets/generated/achievement-ten-echoes.svg').exists())
-        self.assertIn('累计星标 10', (self.root/'README.md').read_text())
+        self.assertEqual(json.loads((self.root/'data/public-snapshot.json').read_text())['metrics']['total_stars'], 10)
     def test_private_transition_removes_previous_public_references(self):
         self.run_sync()
         result = self.run_sync([repository(private=True, visibility='private')])
@@ -131,12 +131,12 @@ class SyncTests(unittest.TestCase):
         readme = (self.root/'README.md').read_text()
         self.assertIn('/renamed-game', readme)
         self.assertTrue((self.root/'assets/generated/achievement-first-flight.svg').exists())
-    def test_untrusted_description_is_rendered_as_text(self):
+    def test_untrusted_description_is_omitted(self):
         self.run_sync([repository(description='<script>alert(1)</script> [click](https://bad.example) **bold**')])
         readme = (self.root/'README.md').read_text()
         self.assertNotIn('<script>', readme)
-        self.assertIn('&lt;script&gt;', readme)
-        self.assertIn('\\[click\\]', readme)
+        self.assertNotIn('alert(1)', readme)
+        self.assertNotIn('bad.example', readme)
     def test_language_removed_deletes_stale_badge(self):
         self.run_sync([repository(language='Rust')])
         old = self.root/('assets/generated/tech-'+sync.technology_slug('Rust')+'.svg')
@@ -147,7 +147,8 @@ class SyncTests(unittest.TestCase):
         repo = repository()
         evidence = [{'repository_id': repo['id'], 'path': 'package.json', 'technologies': ['React', 'Electron'], 'source_sha': 'a'*40}]
         self.run_sync([repo], evidence)
-        self.assertIn('**公开依赖** — Electron · React', (self.root/'README.md').read_text())
+        for label in ('Electron', 'React'):
+            self.assertIn('tech-'+sync.technology_slug(label)+'.svg', (self.root/'README.md').read_text())
         self.run_sync([repo], [])
         self.assertFalse((self.root/('assets/generated/tech-'+sync.technology_slug('React')+'.svg')).exists())
     def test_out_of_scope_manifest_evidence_rejected(self):
@@ -236,10 +237,12 @@ class SyncTests(unittest.TestCase):
         self.assertIn('actions/checkout@11d5960a326750d5838078e36cf38b85af677262', text)
         self.assertNotIn('secrets.', text)
         self.assertNotIn('--force', text)
-    def test_manual_biography_and_music_equipment_preserved(self):
+    def test_minimal_profile_survives_sync(self):
         self.run_sync()
         text = (self.root/'README.md').read_text()
-        self.assertIn('DDLC，尤其是 Monika', text)
-        self.assertIn('Synthesizer V · REAPER · MIDI', text)
+        for name in ('roy-rpg-idle.gif', 'studio.svg', 'synthesizer-v.svg', 'reaper.svg', '/public-game'):
+            self.assertIn(name, text)
+        for removed in ('signature.svg', 'Monika', 'count.getloli.com', '<summary>', '###', 'achievement-'):
+            self.assertNotIn(removed, text)
 
 if __name__ == '__main__': unittest.main()

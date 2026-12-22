@@ -10,7 +10,27 @@ import math
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT/'assets'
-FONT = '/System/Library/Fonts/Courier.ttc'
+# Hand-lettered bitmap wordmark. The y descender sits below the baseline.
+ROY = (
+    "11111100 0000000 0000000",
+    "11000110 0000000 0000000",
+    "11000110 0111110 1100011",
+    "11111100 1100011 1100011",
+    "11110000 1100011 1100011",
+    "11011000 1100011 1100011",
+    "11001100 0111110 0111111",
+    "00000000 0000000 0000011",
+    "00000000 0000000 0111110",
+)
+
+def wordmark(draw, x=83, y=157, scale=12):
+    for dy, color in ((6, '#6f4361'), (0, '#ffdf90')):
+        for j, row in enumerate(ROY):
+            for i, bit in enumerate(row):
+                if bit == '1':
+                    a, b = x+i*scale, y+j*scale+dy
+                    draw.rectangle((a,b,a+scale-1,b+scale-1),fill=color)
+
 
 def compose():
     background = Image.open(ASSETS/'ai/hero-plate.png').convert('RGBA').resize((960,480), Image.Resampling.NEAREST)
@@ -27,16 +47,11 @@ def compose():
         pose=0 if frame<8 else 1 if frame<11 else 2 if frame<30 else 0 if frame<36 else 3 if frame<43 else 4 if frame<51 else 5
         canvas.alpha_composite(poses[pose],(605,100))
         draw=ImageDraw.Draw(canvas)
-        # Crisp text is code-rendered so model lettering cannot corrupt labels.
-        draw.text((68,120),'ROY',font=ImageFont.truetype(FONT,76),fill='#f4d58d',stroke_width=1)
-        draw.text((73,209),'BARD / ENGINEER',font=ImageFont.truetype(FONT,25),fill='#a3ebcb')
-        draw.text((73,251),'CODE · MUSIC · NEW QUESTS',font=ImageFont.truetype(FONT,17),fill='#edb6ce')
-        draw.line((73,291,373,291),fill='#43546b',width=2)
-        draw.text((73,316),'A new idea is a new quest.',font=ImageFont.truetype(FONT,16),fill='#c6b7ed')
+        wordmark(draw)
         # Six-step sound bars, floating glyphs and star pulses join the sprite loop.
         for j in range(12):
             h=3+int((1+math.sin(frame*.28+j*.7))*6)
-            draw.rectangle((74+j*9,381-h,78+j*9,381),fill='#a3ebcb' if j%3 else '#edb6ce')
+            draw.rectangle((83+j*9,295-h,87+j*9,295),fill='#a3ebcb' if j%3 else '#edb6ce')
         for j,(sx,sy) in enumerate([(235,62),(384,83),(517,142),(775,66),(492,282)]):
             pulse=(frame+j*9)%30
             if pulse<9:
