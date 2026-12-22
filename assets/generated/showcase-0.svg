@@ -3,7 +3,7 @@
     <text x="22" y="34" font-weight="700" font-size="20" fill="#ffbf59">SupaSubs</text>
     <text x="436" y="34" text-anchor="end" font-size="20" fill="#b3acff"></text>
     <g font-size="15" fill="#e0def9">
-      <text x="22" y="61">Safari / Firefox 直播双语字幕</text>
+      <text x="22" y="61">Live captions for Safari and Firefox</text>
       <text x="22" y="81"></text>
     </g>
     <text x="22" y="111" font-size="16" fill="#91eddb">Swift</text>

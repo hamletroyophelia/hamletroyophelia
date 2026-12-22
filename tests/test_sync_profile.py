@@ -255,9 +255,24 @@ class SyncTests(unittest.TestCase):
         self.assertFalse((self.root/card).exists())
         self.assertNotIn(card, (self.root/'README.md').read_text())
 
+    def test_english_profile_and_live_party(self):
+        import re
+        from xml.etree import ElementTree as ET
+        self.run_sync([repository(description="中文描述"), repository('old',2,created_at='2019-01-01T00:00:00Z')])
+        text=(self.root/'README.md').read_text()
+        for term in ('Tech Stack', 'Recent Projects', 'More Repositories', 'Languages', 'party-left.svg', 'party-right.svg', 'label=VIEWS'):
+            self.assertIn(term,text)
+        self.assertNotRegex(text,r'[一-鿿]')
+        for src in re.findall(r'src="(assets/[^"]+\.svg)"',text):
+            path=self.root/src
+            if src.endswith('/studio.svg'):
+                path=ROOT/src
+            svg=ET.parse(path).getroot()
+            self.assertNotRegex(''.join(svg.itertext()),r'[一-鿿]')
+
     def test_project_needs_no_artwork(self):
         with patch.object(sync, 'art_image', side_effect=AssertionError('no icons')):
-            svg = sync.project_svg(dict(name='New & Next', description='自动排版'*20, language='Swift'))
+            svg = sync.project_svg(dict(name='New & Next', description='Example text '*20, language='Swift'))
         self.assertNotIn('<image', svg)
         self.assertIn('New &amp; Next', svg)
         self.assertNotIn('↗', svg)
@@ -301,7 +316,7 @@ class SyncTests(unittest.TestCase):
             self.assertIn(part,svg)
         rows[-1]['description']=''
         self.run_sync(rows)
-        self.assertIn('最近推送  2026-12-12',(cards/'project-6.svg').read_text())
+        self.assertIn('Last push  2026-12-12',(cards/'project-6.svg').read_text())
         rows[-1]['private']=True
         self.run_sync(rows)
         self.assertTrue((cards/'project-2.svg').exists())

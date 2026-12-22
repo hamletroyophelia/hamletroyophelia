@@ -2,7 +2,7 @@
 from html import escape
 from pathlib import Path
 import unicodedata
-LINES=('你好，我是 Roy 👋','Python · TypeScript · Swift · Rust','我做桌面工具，也写直播脚本。')
+LINES=("Hi, I'm Roy! 👋",'Python · TypeScript · Swift · Rust','I build desktop tools and livestream scripts.')
 DURATION=10
 def render():
     out=['''<svg xmlns="http://www.w3.org/2000/svg" width="960" height="174" viewBox="0 0 960 174" role="img" aria-label="'''+escape(' '.join(LINES))+'''">
@@ -11,7 +11,7 @@ def render():
 <path d="M36 41h6v-6h6v6h6v6h-6v6h-6v-6h-6Z" fill="#5dffff"/>
 <g font-family="Menlo,Consolas,monospace" font-size="29" font-weight="bold" fill="#ffb33d">''']
     css=[]
-    for i,(line,base,speed) in enumerate(zip(LINES,[0,1.55,4.35],[.115,.072,.108])):
+    for i,(line,base,speed) in enumerate(zip(LINES,[0,1.55,4.35],[.095,.072,.064])):
         x=72
         for j,c in enumerate(line):
             if not c.isspace():

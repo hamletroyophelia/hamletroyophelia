@@ -3,7 +3,7 @@
     <text x="22" y="34" font-weight="700" font-size="20" fill="#ffbf59">TwinTV</text>
     <text x="436" y="34" text-anchor="end" font-size="20" fill="#b3acff"></text>
     <g font-size="15" fill="#e0def9">
-      <text x="22" y="61">哔哩哔哩与 YouTube 双平台客户端</text>
+      <text x="22" y="61">A native Bilibili and YouTube client</text>
       <text x="22" y="81"></text>
     </g>
     <text x="22" y="111" font-size="16" fill="#91eddb">Swift</text>

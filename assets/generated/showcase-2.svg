@@ -3,7 +3,7 @@
     <text x="22" y="34" font-weight="700" font-size="20" fill="#ffbf59">TraktLink</text>
     <text x="436" y="34" text-anchor="end" font-size="20" fill="#b3acff"></text>
     <g font-size="15" fill="#e0def9">
-      <text x="22" y="61">追剧日历、开播提醒与观看统计</text>
+      <text x="22" y="61">TV calendar, episode alerts and watch stats</text>
       <text x="22" y="81"></text>
     </g>
     <text x="22" y="111" font-size="16" fill="#91eddb">Scripting</text>

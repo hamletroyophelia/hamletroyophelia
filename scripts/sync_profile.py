@@ -242,8 +242,11 @@ def project_svg(repo):
     title = card_text(repo['name'], 33)
     created = (repo.get('created_at') or '')[:10]
     pushed = (repo.get('pushed_at') or '')[:10]
-    fallback = '最近推送  ' + pushed if pushed else 'GitHub'
-    first, rest = split_line(repo.get('description') or fallback, 44)
+    fallback = 'Last push  ' + pushed if pushed else 'GitHub'
+    description = repo.get('description') or fallback
+    if re.search(r'[\u3400-\u9fff\u3040-\u30ff]', description):
+        description = fallback
+    first, rest = split_line(description, 44)
     label = card_text(repo.get('language') or '—', 16)
     detail = card_text(repo.get('platform') or created, 18)
     stars = f'★ {int(repo["stars"])}' if 'stars' in repo else ''
@@ -285,7 +288,7 @@ def projects_section(cards, others):
     out.append('</p>')
     links = [f'<a href="{r["url"]}">{r["name"]}</a>' for r in others]
     if links:
-        out.extend(['', '## ✦ 其他公开仓库', '', '<p align="center">'+' · '.join(links)+'</p>'])
+        out.extend(['', '## ✦ More Repositories', '', '<p align="center">'+' · '.join(links)+'</p>'])
     return '\n'.join(out)
 
 # Known public dependency names only; no code execution and no arbitrary URLs.
@@ -387,7 +390,7 @@ def technology_svg(label, dependency=False, icon='terminal'):
 def techstack_section(stats, manifests):
     languages = list(stats['primary_languages'])
     frameworks = sorted({name for item in manifests for name in item['technologies']})
-    groups = [('编程语言', languages), ('应用开发', [x for x in frameworks if x not in ('NumPy','SciPy','Matplotlib','Pandas')]), ('科学计算', [x for x in frameworks if x in ('NumPy','SciPy','Matplotlib','Pandas')])]
+    groups = [('Languages', languages), ('App Development', [x for x in frameworks if x not in ('NumPy','SciPy','Matplotlib','Pandas')]), ('Scientific Computing', [x for x in frameworks if x in ('NumPy','SciPy','Matplotlib','Pandas')])]
     out = []
     for title, items in groups:
         if items:

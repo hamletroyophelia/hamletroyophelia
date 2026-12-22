@@ -70,9 +70,9 @@ def render(d, page=None):
     end=rows[-1][0]
     week=v[-1-end.weekday():]
     start=end-timedelta(days=end.weekday())
-    t(34,426,'本周贡献   '+str(sum(week)),21,'#ffb33d')
+    t(34,426,'This week   '+str(sum(week)),21,'#ffb33d')
     t(428,426,f'{start:%m/%d} – {end:%m/%d}',16,anchor='end')
-    for i,label in enumerate('一二三四五六日'):
+    for i,label in enumerate('Mon Tue Wed Thu Fri Sat Sun'.split()):
         x=58+i*58
         n=week[i] if i<len(week) else None
         h=68*(n or 0)/max(1,max(week))
@@ -81,12 +81,12 @@ def render(d, page=None):
             add(f'<rect x="{x-14}" y="{545-h}" width="28" height="{h}" rx="4" fill="#52faff"/>')
         t(x,460,n if n is not None else '–',16,'#ecf6ff','middle')
         t(x,570,label,15,anchor='middle')
-    t(498,426,'主要语言',21,'#ffb33d')
-    t(924,426,'按公开原创仓库数',16,anchor='end')
+    t(498,426,'Languages',21,'#ffb33d')
+    t(924,426,'By public repository count',16,anchor='end')
     langs=sorted(m['primary_languages'].items(),key=lambda pair:-pair[1])
     total=sum(n for _,n in langs)
     if len(langs)>4:
-        langs=langs[:3]+[('其他',sum(n for _,n in langs[3:]))]
+        langs=langs[:3]+[('Other',sum(n for _,n in langs[3:]))]
     for i,(lang,num) in enumerate(langs):
         y=459+i*36
         col=['#51f9ff','#c9aaff','#ff60ba','#ffdeaa'][i]
