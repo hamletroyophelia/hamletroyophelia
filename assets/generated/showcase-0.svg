@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 134" font-family="Menlo,Consolas,monospace">
+    <path d="M10 2H450V10H458V124H450V132H10V124H2V10H10Z" stroke="#7a70ff" stroke-width="2" fill="#110c36"/>
+    <text x="22" y="34" font-weight="700" font-size="20" fill="#ffbf59">SupaSubs</text>
+    <text x="436" y="34" text-anchor="end" font-size="20" fill="#b3acff"></text>
+    <g font-size="15" fill="#e0def9">
+      <text x="22" y="61">Safari / Firefox 直播双语字幕</text>
+      <text x="22" y="81"></text>
+    </g>
+    <text x="22" y="111" font-size="16" fill="#91eddb">Swift</text>
+    <text x="436" y="111" text-anchor="end" font-size="15" fill="#bfb8f6">macOS</text>
+    <text x="228" y="111" text-anchor="middle" font-size="15" fill="#ffda86"></text></svg>

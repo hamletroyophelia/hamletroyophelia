@@ -16,7 +16,7 @@ import tomllib
 from urllib.request import Request, urlopen
 from urllib.parse import quote
 
-COLORS = {'mint': '#a3ebcb', 'rose': '#edb6ce', 'gold': '#f4d58d', 'purple': '#c6b7ed'}
+COLORS = {'mint': '#54fafb', 'rose': '#ff70bc', 'gold': '#ffbc53', 'purple': '#b797ff'}
 METRICS = {'project_count', 'total_stars', 'language_count'}
 MARKERS = ('projects', 'techstack')
 GENERATED_FILES = ('README.md', 'data/public-snapshot.json', 'data/achievement-evidence.json', 'data/generated-files.json')
@@ -169,9 +169,12 @@ def achievement_svg(achievement):
     col = COLORS[achievement['color']]
     icon = {'map-maker':'map', 'first-echo':'star', 'language-runes':'runes', 'world-expansion':'portal', 'ten-echoes':'crown'}.get(achievement['id'], achievement['icon'])
     esc = lambda value: html.escape(plain(value), quote=True)
-    body = art_image('achievement-frame', 0, 0, 480, 160)+art_image(icon, 32, 56, 72, 72)
-    body += f'<g font-family="ui-monospace,SFMono-Regular,PingFang SC,monospace"><text x="120" y="81" font-size="26" font-weight="700" fill="#eff6ef">{esc(achievement['title'])}</text><text x="120" y="101" font-size="10" fill="{col}">{esc(achievement['english'])}</text><text x="120" y="123" font-size="14" fill="#c6cddd">{esc(achievement['description'])}</text></g>'
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="480" height="160" viewBox="0 0 480 160" role="img" aria-label="{esc(achievement["title"])}">{body}</svg>\n'
+    art = art_image(icon, 76, 8, 68, 68)
+    title = esc(achievement['title'])
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 115" role="img" aria-label="{title}">
+    <path d="M9 2H211V9H218V106H211V113H9V106H2V9H9Z" fill="#110c36" stroke="{col}" stroke-width="2"/>
+    <path d="M28 41h10m-5 -5v10M182 41h10m-5 -5v10" stroke="{col}" stroke-width="3"/>
+    {art}<text x="110" y="99" text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="18" font-weight="600" fill="{col}">{title}</text></svg>"""
 
 def card(body, label, height=500):
     # Nine-slice style: keep the pixel ornaments proportional, stretch only edges.
@@ -214,10 +217,76 @@ def activity_svg(stats, activity):
         body += f'<text x="82" y="{y}" font-size="18" fill="#a7b8c8">{label}</text><text x="394" y="{y}" text-anchor="end" font-size="24" fill="#f4d58d">{value if value is not None else "—"}</text>'
     return card(body, '近30天公开提交、PR、Issue与项目更新活动')
 
-def projects_section(repos):
-    ordered = sorted(repos, key=lambda r: r['pushed_at'] or '', reverse=True)
-    links = [f'<a href="{r["url"]}">{r["name"]}</a>' for r in ordered]
-    return '<p align="center">' + ' · '.join(links) + '</p>'
+CARD_COUNT = 4
+
+def recent_projects(repos):
+    return sorted(repos, key=lambda r: (r['created_at'] or '', r['id']), reverse=True)
+
+def split_line(value, limit):
+    from unicodedata import east_asian_width
+    width = 0
+    for i, char in enumerate(value):
+        width += 2 if east_asian_width(char) in ('W','F') else 1
+        if width > limit:
+            space = value.rfind(' ', 0, i+1)
+            cut = space if space >= i//2 else i
+            return value[:cut].rstrip(), value[cut:].lstrip()
+    return value, ''
+
+def card_text(value, limit):
+    line, rest = split_line(value, limit-1)
+    return html.escape(line + ('…' if rest else ''))
+
+def project_svg(repo):
+    """Render public metadata or an explicitly selected local preview entry."""
+    title = card_text(repo['name'], 33)
+    created = (repo.get('created_at') or '')[:10]
+    pushed = (repo.get('pushed_at') or '')[:10]
+    fallback = '最近推送  ' + pushed if pushed else 'GitHub'
+    first, rest = split_line(repo.get('description') or fallback, 44)
+    label = card_text(repo.get('language') or '—', 16)
+    detail = card_text(repo.get('platform') or created, 18)
+    stars = f'★ {int(repo["stars"])}' if 'stars' in repo else ''
+    arrow = '↗' if repo.get('url') else ''
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 134" font-family="Menlo,Consolas,monospace">
+    <path d="M10 2H450V10H458V124H450V132H10V124H2V10H10Z" stroke="#7a70ff" stroke-width="2" fill="#110c36"/>
+    <text x="22" y="34" font-weight="700" font-size="20" fill="#ffbf59">{title}</text>
+    <text x="436" y="34" text-anchor="end" font-size="20" fill="#b3acff">{arrow}</text>
+    <g font-size="15" fill="#e0def9">
+      <text x="22" y="61">{html.escape(first)}</text>
+      <text x="22" y="81">{card_text(rest,44)}</text>
+    </g>
+    <text x="22" y="111" font-size="16" fill="#91eddb">{label}</text>
+    <text x="436" y="111" text-anchor="end" font-size="15" fill="#bfb8f6">{detail}</text>
+    <text x="228" y="111" text-anchor="middle" font-size="15" fill="#ffda86">{stars}</text></svg>"""
+
+def showcase(root, repos):
+    entries = json.loads((root/'config/showcase.json').read_text())
+    if not isinstance(entries, list) or len(entries) >= CARD_COUNT:
+        raise ValueError('Reserve at least one public project slot')
+    cards = []
+    names = set()
+    for i, item in enumerate(entries):
+        if (set(item) != {'name','description','language','platform'}
+                or not all(isinstance(v,str) and v.strip() for v in item.values())):
+            raise ValueError('Only display metadata allowed')
+        names.add(item['name'].casefold())
+        cards.append((f'showcase-{i}',item))
+    ordered = [r for r in recent_projects(repos) if r['name'].casefold() not in names]
+    slots = CARD_COUNT - len(cards)
+    cards.extend((f'project-{r["id"]}', r) for r in ordered[:slots])
+    return cards, ordered[slots:]
+
+def projects_section(cards, others):
+    out = ['<p align="center">']
+    for key,r in cards:
+        img = f'<img src="assets/generated/{key}.svg" width="49%" alt="{html.escape(r["name"], quote=True)}">'
+        out.append(f'<a href="{r["url"]}">{img}</a>' if r.get('url') else img)
+    out.append('</p>')
+    links = [f'<a href="{r["url"]}">{r["name"]}</a>' for r in others]
+    if links:
+        out.extend(['', '## ✦ 其他公开仓库', '', '<p align="center">'+' · '.join(links)+'</p>'])
+    return '\n'.join(out)
 
 # Known public dependency names only; no code execution and no arbitrary URLs.
 DEPENDENCIES = {
@@ -313,15 +382,19 @@ def technology_slug(label):
 def technology_svg(label, dependency=False, icon='terminal'):
     width = max(90, 44+len(label)*8)
     color = COLORS['rose'] if dependency else COLORS['mint']
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="28" viewBox="0 0 {width} 28" role="img" aria-label="{html.escape(label, quote=True)}"><path d="M4 1H{width-4}V4H{width-1}V24H{width-4}V27H4V24H1V4H4Z" fill="#18253a" stroke="#f4d58d"/>'+art_image(icon, 5, 3, 24, 22)+f'<text x="33" y="18.5" font-family="ui-monospace,SFMono-Regular,monospace" font-size="12" font-weight="600" fill="{color}">{html.escape(label)}</text></svg>\n'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="28" viewBox="0 0 {width} 28" role="img" aria-label="{html.escape(label, quote=True)}"><path d="M4 1H{width-4}V4H{width-1}V24H{width-4}V27H4V24H1V4H4Z" fill="#100930" stroke="#8470fc"/>'+art_image(icon, 5, 3, 24, 22)+f'<text x="33" y="18.5" font-family="ui-monospace,SFMono-Regular,monospace" font-size="12" font-weight="600" fill="{color}">{html.escape(label)}</text></svg>\n'
 
 def techstack_section(stats, manifests):
     languages = list(stats['primary_languages'])
     frameworks = sorted({name for item in manifests for name in item['technologies']})
-    out = ['<p align="center">']
-    for label in languages+frameworks:
-        out.append(f'  <img src="assets/generated/tech-{technology_slug(label)}.svg" alt="项目使用：{html.escape(label, quote=True)}" height="28">')
-    out.append('</p>')
+    groups = [('编程语言', languages), ('应用开发', [x for x in frameworks if x not in ('NumPy','SciPy','Matplotlib','Pandas')]), ('科学计算', [x for x in frameworks if x in ('NumPy','SciPy','Matplotlib','Pandas')])]
+    out = []
+    for title, items in groups:
+        if items:
+            out.append(f'<p><strong>{title}</strong>　')
+            for label in items:
+                out.append(f'<img src="assets/generated/tech-{technology_slug(label)}.svg" alt="{html.escape(label,quote=True)}" height="30">')
+            out.extend(['</p>', ''])
     return '\n'.join(out)
 
 def replace_region(text, name, content):
@@ -357,7 +430,8 @@ def run(root, raw=None, now=None, opener=urlopen, manifest_evidence=None, extra_
     stamp = old.get('observed_at') if old.get('data_sha256') == digest else None
     stamp = stamp or now or datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')
     content.update({'observed_at': stamp, 'data_sha256': digest, 'source_url': f'https://api.github.com/users/{config["owner"]}/repos'})
-    new_readme = replace_region(readme, 'projects', projects_section(repos))
+    cards, others = showcase(root, repos)
+    new_readme = replace_region(readme, 'projects', projects_section(cards, others))
     new_readme = replace_region(new_readme, 'techstack', techstack_section(stats, manifests))
     encode = lambda value: json.dumps(value, ensure_ascii=False, indent=2)+'\n'
     files = {'README.md': new_readme, 'data/public-snapshot.json': encode(content), 'data/achievement-evidence.json': encode({'schema_version': 1, 'snapshot_sha256': digest, 'achievements': evidence}), 'assets/generated/status.svg': status_svg(stats, unlocked), 'assets/generated/languages.svg': languages_svg(stats), 'assets/generated/activity.svg': activity_svg(stats, activity)}
@@ -366,12 +440,14 @@ def run(root, raw=None, now=None, opener=urlopen, manifest_evidence=None, extra_
     frameworks = {name for item in manifests for name in item['technologies']}
     for label in [*stats['primary_languages'], *sorted(frameworks)]:
         files[f'assets/generated/tech-{technology_slug(label)}.svg'] = technology_svg(label, dependency=label in frameworks)
+    for key, repo in cards:
+        files[f'assets/generated/{key}.svg'] = project_svg(repo)
     for a, proof in zip(config['achievements'], evidence):
         if proof['unlocked']: files[f'assets/generated/achievement-{a["id"]}.svg'] = achievement_svg(a)
     old_manifest_path = root/'data/generated-files.json'
     old_paths = json.loads(old_manifest_path.read_text()).get('files', []) if old_manifest_path.exists() else []
     for relative in old_paths:
-        if relative not in GENERATED_FILES and not re.fullmatch(r'assets/generated/(?:studio|status|languages|activity|tech-[a-f0-9]{12}|achievement-[a-z0-9-]+)\.svg', relative): raise ValueError('Unsafe generated-file manifest path')
+        if relative not in GENERATED_FILES and not re.fullmatch(r'assets/generated/(?:showcase-[0-9]+|project-[0-9]+|studio|status|languages|activity|tech-[a-f0-9]{12}|achievement-[a-z0-9-]+)\.svg', relative): raise ValueError('Unsafe generated-file manifest path')
     files['data/generated-files.json'] = encode({'schema_version': 1, 'files': sorted([*files, 'data/generated-files.json'])})
     # Everything is fetched/validated/rendered before changing local files.
     changed = []

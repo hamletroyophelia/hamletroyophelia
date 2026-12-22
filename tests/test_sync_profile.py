@@ -237,12 +237,75 @@ class SyncTests(unittest.TestCase):
         self.assertIn('actions/checkout@11d5960a326750d5838078e36cf38b85af677262', text)
         self.assertNotIn('secrets.', text)
         self.assertNotIn('--force', text)
-    def test_minimal_profile_survives_sync(self):
+    def test_full_profile_survives_sync(self):
         self.run_sync()
         text = (self.root/'README.md').read_text()
-        for name in ('roy-rpg-idle.gif', 'studio.svg', 'synthesizer-v.svg', 'reaper.svg', '/public-game'):
+        for name in ('neon-city.gif', 'dialogue.svg', 'studio.svg', 'synthesizer-v.svg', 'reaper.svg', '/public-game'):
             self.assertIn(name, text)
-        for removed in ('signature.svg', 'Monika', 'count.getloli.com', '<summary>', '###', 'achievement-'):
+        self.assertEqual(text.count('https://komarev.com/ghpvc/?username=hamletroyophelia'), 1)
+        for removed in ('signature.svg', 'Monika', 'count.getloli.com', '<summary>', '###', 'Welcome to', '成就', 'achievement-', '待上线'):
             self.assertNotIn(removed, text)
+
+    def test_featured_card_tracks_visibility(self):
+        self.run_sync([repository('openfoam-cfd-agents',1349546130)])
+        card = 'assets/generated/project-1349546130.svg'
+        self.assertTrue((self.root/card).is_file())
+        self.assertIn(card, (self.root/'README.md').read_text())
+        self.run_sync([])
+        self.assertFalse((self.root/card).exists())
+        self.assertNotIn(card, (self.root/'README.md').read_text())
+
+    def test_project_needs_no_artwork(self):
+        with patch.object(sync, 'art_image', side_effect=AssertionError('no icons')):
+            svg = sync.project_svg(dict(name='New & Next', description='自动排版'*20, language='Swift'))
+        self.assertNotIn('<image', svg)
+        self.assertIn('New &amp; Next', svg)
+        self.assertNotIn('↗', svg)
+        self.assertIn('…', svg)
+
+    def test_showcase_is_display_only(self):
+        self.run_sync([repository('old',1),repository('latest',2,created_at='2026-12-21T10:00:00Z')])
+        text=(self.root/'README.md').read_text()
+        self.assertEqual(text.count('assets/generated/showcase-'),3)
+        self.assertIn('project-2.svg',text)
+        self.assertIn('/old">old</a>',text)
+        path=self.root/'config/showcase.json'
+        entries=json.loads(path.read_text())
+        for row in entries:
+            self.assertNotIn('/'+row['name']+'"',text)
+        entries[0]['url']='https://example.invalid/'
+        path.write_text(json.dumps(entries))
+        with self.assertRaises(ValueError): self.run_sync()
+
+    def test_project_rotation_and_metadata(self):
+        (self.root/'config/showcase.json').write_text('[]')
+        rows = [repository('repo'+str(i), i, created_at=f'2026-12-0{i}T10:00:00Z', pushed_at='2026-12-10T10:00:00Z') for i in range(1,6)]
+        self.run_sync(rows)
+        cards = self.root/'assets/generated'
+        self.assertFalse((cards/'project-1.svg').exists())
+        self.assertIn('/repo1">repo1</a>', (self.root/'README.md').read_text())
+        rows[0]['pushed_at']='2026-12-11T10:00:00Z'
+        self.run_sync(rows)
+        self.assertFalse((cards/'project-1.svg').exists())
+        rows.append(repository('new-project', 6, created_at='2026-12-11T11:00:00Z'))
+        self.run_sync(rows)
+        self.assertIn('2026-12-11',(cards/'project-6.svg').read_text())
+        rows[-1] = repository('renamed', 6, created_at='2026-12-11T11:00:00Z', pushed_at='2026-12-12T10:00:00Z',description='A & B <tag>',language='Rust',stargazers_count=12)
+        self.run_sync(rows)
+        self.assertFalse((cards/'project-2.svg').exists())
+        text = (self.root/'README.md').read_text()
+        self.assertLess(text.index('/renamed'), text.index('/repo5'))
+        self.assertNotIn('/new-project', text)
+        svg = (cards/'project-6.svg').read_text()
+        for part in ('renamed','A &amp; B &lt;tag&gt;', 'Rust', '★ 12'):
+            self.assertIn(part,svg)
+        rows[-1]['description']=''
+        self.run_sync(rows)
+        self.assertIn('最近推送  2026-12-12',(cards/'project-6.svg').read_text())
+        rows[-1]['private']=True
+        self.run_sync(rows)
+        self.assertTrue((cards/'project-2.svg').exists())
+        self.assertFalse((cards/'project-6.svg').exists())
+        self.assertNotIn('renamed',(self.root/'README.md').read_text())
 
 if __name__ == '__main__': unittest.main()

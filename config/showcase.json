@@ -1,0 +1,5 @@
+[
+  {"name":"SupaSubs","language":"Swift","description":"Safari / Firefox 直播双语字幕","platform":"macOS"},
+  {"name":"TwinTV","language":"Swift","description":"哔哩哔哩与 YouTube 双平台客户端","platform":"macOS"},
+  {"name":"TraktLink","language":"Scripting","description":"追剧日历、开播提醒与观看统计","platform":"iOS / macOS"}
+]
