@@ -17,20 +17,14 @@
 <p><strong>Languages</strong>　
 <img src="assets/generated/tech-18885f27b5af.svg" alt="Python" height="30">
 <img src="assets/generated/tech-ed0504f70a48.svg" alt="TypeScript" height="30">
-<img src="assets/generated/tech-d9aa89fdd15a.svg" alt="Rust" height="30">
 <img src="assets/generated/tech-ae8ed2743925.svg" alt="Swift" height="30">
+<img src="assets/generated/tech-d9aa89fdd15a.svg" alt="Rust" height="30">
 </p>
 
 <p><strong>App Development</strong>　
 <img src="assets/generated/tech-61a62a841f54.svg" alt="Electron" height="30">
 <img src="assets/generated/tech-01fad993ff61.svg" alt="React" height="30">
 <img src="assets/generated/tech-233935327d15.svg" alt="Vite" height="30">
-</p>
-
-<p><strong>Scientific Computing</strong>　
-<img src="assets/generated/tech-cdf74c872e4c.svg" alt="Matplotlib" height="30">
-<img src="assets/generated/tech-20f3bd11a056.svg" alt="NumPy" height="30">
-<img src="assets/generated/tech-5ab5c9504b5e.svg" alt="SciPy" height="30">
 </p>
 
 <!-- PROFILE-SYNC:techstack:END -->
@@ -47,7 +41,7 @@
 <img src="assets/generated/showcase-0.svg" width="49%" alt="SupaSubs">
 <img src="assets/generated/showcase-1.svg" width="49%" alt="TwinTV">
 <img src="assets/generated/showcase-2.svg" width="49%" alt="TraktLink">
-<a href="https://github.com/hamletroyophelia/VTuber-Scripting"><img src="assets/generated/project-1505870347.svg" width="49%" alt="VTuber-Scripting"></a>
+<a href="https://github.com/hamletroyophelia/VTuber-Now-Music"><img src="assets/generated/project-1505870347.svg" width="49%" alt="VTuber-Now-Music"></a>
 </p>
 
 ## ✦ More Repositories

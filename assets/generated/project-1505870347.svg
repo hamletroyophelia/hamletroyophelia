@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 134" font-family="Menlo,Consolas,monospace">
     <path d="M10 2H450V10H458V124H450V132H10V124H2V10H10Z" stroke="#7a70ff" stroke-width="2" fill="#110c36"/>
-    <text x="22" y="34" font-weight="700" font-size="20" fill="#ffbf59">VTuber-Scripting</text>
+    <text x="22" y="34" font-weight="700" font-size="20" fill="#ffbf59">VTuber-Now-Music</text>
     <text x="436" y="34" text-anchor="end" font-size="20" fill="#b3acff">↗</text>
     <g font-size="15" fill="#e0def9">
       <text x="22" y="61">VTuber live streams and music discovery for</text>

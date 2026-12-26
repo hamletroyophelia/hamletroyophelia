@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "snapshot_sha256": "a04954738217cbd59a4da59023d72ff2272a27a305a8f7db82b79f0232585d4f",
+  "snapshot_sha256": "eefbff33a8591838e702a8e6526a9c0d2ddf61607795a47eb11fdd273598f3ad",
   "achievements": [
     {
       "id": "first-flight",
@@ -78,7 +78,7 @@
       },
       "evidence": {
         "metric": "project_count",
-        "observed": 9,
+        "observed": 10,
         "threshold": 5
       }
     },
@@ -115,7 +115,7 @@
     {
       "id": "world-expansion",
       "title": "世界扩张",
-      "unlocked": false,
+      "unlocked": true,
       "rule": {
         "kind": "metric_at_least",
         "metric": "project_count",
@@ -123,7 +123,7 @@
       },
       "evidence": {
         "metric": "project_count",
-        "observed": 9,
+        "observed": 10,
         "threshold": 10
       }
     },
